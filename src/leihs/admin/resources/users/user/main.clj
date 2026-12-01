@@ -152,9 +152,28 @@
                     (:admin_protected user) (throw-forbidden!)
                     :else :OK)))
 
+(defn responsible-delegation-names [user-id tx]
+  (->> (-> (sql/select :firstname)
+           (sql/from :users)
+           (sql/where [:= :delegator_user_id user-id])
+           (sql/order-by :firstname)
+           sql-format)
+       (jdbc-query tx)
+       (map :firstname)))
+
+(defn assert-not-responsible-for-delegations! [user-id tx]
+  (when-let [names (seq (responsible-delegation-names user-id tx))]
+    (throw
+     (ex-info
+      (str "User is responsible for delegations: "
+           (clojure.string/join ", " names)
+           ". Set another responsible user first.")
+      {:status 422}))))
+
 (defn delete-user [{tx :tx :as request}]
   (if-let [user (-> request get-user :body)]
     (do (assert-deletion-permitted! request user)
+        (assert-not-responsible-for-delegations! (:id user) tx)
         (try+
          (if (= 1 (::jdbc/update-count
                    (jdbc-delete! tx :users ["id = ?" (:id user)])))
@@ -182,9 +201,25 @@
                     {(str field) target-user-id}
                     [(str field " = ?") user-id]))))
 
+(defn transfer-delegation-responsibility [user-id target-user-id tx]
+  (jdbc-update! tx :users
+                {:delegator_user_id target-user-id}
+                ["delegator_user_id = ?" user-id]))
+
+(defn assert-target-is-not-delegation! [target-user-uid tx]
+  (when (->> (-> (sql/select :id)
+                 (sql/from :users)
+                 (sql-merge-unique-user target-user-uid)
+                 (sql/where [:<> :delegator_user_id nil])
+                 sql-format)
+             (jdbc-query tx)
+             seq)
+    (throw (ex-info "Target user can't be a delegation." {:status 422}))))
+
 (defn transfer-data-and-delete-user
   [{{uid :user-id target-user-uid :target-user-uid} :route-params
     tx :tx :as request}]
+  (assert-target-is-not-delegation! target-user-uid tx)
   (let [target-user (-> target-user-uid (choose-core/find-user-by-some-uid! tx))
         del-user (->> uid
                       user-query
@@ -193,6 +228,10 @@
                       first)]
     (when-not del-user
       (throw (ex-info "To be deleted user not found." {:status 404})))
+    (when (= (:id del-user) (:id target-user))
+      (throw (ex-info "Target user must differ from the deleted user."
+                      {:status 422})))
+    (transfer-delegation-responsibility (:id del-user) (:id target-user) tx)
     (transfer-data (:id del-user)
                    (:id target-user) tx)
     (delete-user request)))

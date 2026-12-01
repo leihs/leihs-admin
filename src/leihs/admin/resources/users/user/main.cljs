@@ -5,6 +5,7 @@
    [leihs.admin.resources.users.user.api-tokens.main :as api-tokens]
    [leihs.admin.resources.users.user.core :as user-core :refer [fetch
                                                                 user-data*]]
+   [leihs.admin.resources.users.user.delegations :as delegations]
    [leihs.admin.resources.users.user.delete :as delete]
    [leihs.admin.resources.users.user.edit :as edit]
    [leihs.admin.resources.users.user.groups :as groups]
@@ -130,6 +131,9 @@
         [inventory-pools/table-component {:chrome false}]]
        [:> Tab {:eventKey "groups" :title "Groups"}
         [groups/table-component]]
+       [:> Tab {:eventKey "responsible-delegations"
+                :title "Responsible for Delegations"}
+        [delegations/table-component]]
        (when (auth/allowed?
               [auth/system-admin-scopes? own-user-admin-scopes?])
          [:> Tab {:eventKey "api-tokens" :title "API Tokens"}

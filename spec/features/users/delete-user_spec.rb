@@ -131,6 +131,65 @@ feature "Deleting users", type: :feature do
       end
     end
 
+    context "user is responsible for a delegation" do
+      before(:each) do
+        @current_user = @manager
+        @delegation = FactoryBot.create :delegation, delegator_user_id: @user[:id]
+        FactoryBot.create :direct_access_right, user_id: @delegation.id,
+          inventory_pool_id: @pool.id, role: "customer"
+      end
+
+      context "via the API" do
+        include_context :setup_api
+
+        scenario "Deleting fails with a clear message" do
+          resp = @http_client.delete "/admin/users/#{@user[:id]}"
+          expect(resp.status).to be == 422
+          expect(resp.body.to_s).to include @delegation.name
+          expect(database[:users].where(id: @user[:id]).first).to be
+        end
+
+        scenario "Transfer and delete makes the target user responsible" do
+          target_user = FactoryBot.create :user
+          resp = @http_client.delete \
+            "/admin/users/#{@user[:id]}/transfer/#{target_user[:id]}"
+          expect(resp.status).to be == 204
+          expect(database[:users].where(id: @user[:id]).first).not_to be
+          expect(database[:users].where(id: @delegation.id).first[:delegator_user_id])
+            .to be == target_user[:id]
+          expect(database[:delegations_direct_users]
+            .where(delegation_id: @delegation.id, user_id: target_user[:id])
+            .first).to be
+        end
+
+        scenario "Transfer and delete to a delegation fails" do
+          other_delegation = FactoryBot.create :delegation
+          resp = @http_client.delete \
+            "/admin/users/#{@user[:id]}/transfer/#{other_delegation.id}"
+          expect(resp.status).to be == 422
+          expect(resp.body.to_s).to include "can't be a delegation"
+          expect(database[:users].where(id: @user[:id]).first).to be
+        end
+      end
+
+      context "via the UI" do
+        include_context :sign_in_to_admin
+
+        scenario "The delegation is listed on the user page" do
+          click_on "Users"
+          click_on_first_user @user
+          find(".nav-item", text: "Responsible for Delegations").click
+          within ".user-responsible-delegations" do
+            expect(page).to have_content @pool.name
+            click_on @delegation.name
+          end
+          wait_until do
+            current_path == "/admin/inventory-pools/#{@pool.id}/delegations/#{@delegation.id}"
+          end
+        end
+      end
+    end
+
     context "as an system_admin" do
       before(:each) { @current_user = @system_admin }
 
