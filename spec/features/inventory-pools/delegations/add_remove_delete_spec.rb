@@ -101,6 +101,32 @@ shared_examples :delete_remove do
   end
 end
 
+shared_examples :delete_remove_protected do
+  scenario "a protected delegation with a reservation removed from its last pool gets unprotected and can be re-added" do
+    delegation = FactoryBot.create :delegation,
+      firstname: "Delegation 5 (in pool 1, protected)",
+      pool_protected: true
+    FactoryBot.create :access_right, user: delegation,
+      inventory_pool: @pool1, role: "customer"
+    FactoryBot.create :reservation,
+      user_id: delegation.id,
+      inventory_pool_id: @pool1.id
+    click_on "Inventory Pools"
+    click_on "Pool 1"
+    click_on "Delegations"
+    select "members", from: "Membership"
+    within("tr", text: "Delegation 5") { click_on "Delete" }
+    expect(page).not_to have_content "Delegation 5"
+    select "non-members", from: "Membership"
+    within("tr", text: "Delegation 5") do
+      expect(page).to have_content "no"
+      click_on "Add"
+    end
+    select "members", from: "Membership"
+    within("tr", text: "Delegation 5") { find("td", text: "Delete") }
+  end
+end
+
 feature "Add, remove, delete delegations within a pool ", type: :feature do
   before :each do
     @admin = FactoryBot.create :admin
@@ -152,6 +178,7 @@ feature "Add, remove, delete delegations within a pool ", type: :feature do
       include_examples :remove
       include_examples :delete
       include_examples :delete_remove
+      include_examples :delete_remove_protected
     end
 
     context "as a lending_manager of pool 1" do
@@ -171,6 +198,7 @@ feature "Add, remove, delete delegations within a pool ", type: :feature do
         include_examples :remove
         include_examples :delete
         include_examples :delete_remove
+        include_examples :delete_remove_protected
       end
 
       context "via the API" do
