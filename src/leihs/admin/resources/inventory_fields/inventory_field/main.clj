@@ -51,10 +51,11 @@
 
 (defn delete-inventory-field
   [{tx :tx {inventory-field-id :inventory-field-id} :route-params}]
-  (when-let [field (inventory-field tx (assert inventory-field-id))]
+  (assert inventory-field-id)
+  (when-let [field (inventory-field tx inventory-field-id)]
     (when (or (-> field :dynamic not)
               (-> field :data :required)
-              (->> field (usage tx) (> 0)))
+              (->> field (usage tx) pos?))
       (raise "This inventory-field cannot be deleted.")))
   (if (= inventory-field-id
          (:id (jdbc/execute-one! tx
