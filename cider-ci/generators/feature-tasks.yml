@@ -833,6 +833,11 @@
   environment_variables:
     FEATURE_NAME: "Misc Settings a plain admin exist a plain_admin via the API 01"
     FEATURE: './spec/features/settings/misc_settings_spec.rb[1:1:1:2:1]'
+'./spec/features/settings/misc_settings_spec.rb[1:1:1:2:2]':
+  name: "Misc Settings a plain admin exist a plain_admin via the API 02"
+  environment_variables:
+    FEATURE_NAME: "Misc Settings a plain admin exist a plain_admin via the API 02"
+    FEATURE: './spec/features/settings/misc_settings_spec.rb[1:1:1:2:2]'
 './spec/features/settings/smtp_emails_spec.rb[1:1:1:1]':
   name: "SMTP-Emails a system_admin and some emails exist via the API 01"
   environment_variables:

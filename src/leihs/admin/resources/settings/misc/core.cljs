@@ -14,6 +14,14 @@
                       http-client/request :chan <!
                       http-client/filter-success :body))))
 
+(defn time-zone-options
+  "Browser's IANA zones plus UTC and the current value."
+  [current]
+  (->> (js/Intl.supportedValuesOf "timeZone")
+       (concat ["UTC"] (some-> current presence vector))
+       distinct
+       sort))
+
 (defn handle-logo-file-input [data* key error-key e]
   (let [file (-> e .-target .-files (aget 0))]
     (when file
@@ -139,16 +147,17 @@
    [:> Row
     [:> Col
      [:> Form.Group {:id "time_zone"}
-      [:> Form.Label "Location"]
-      [:input.form-control
-       {:type "text"
-        :id "time_zone"
+      [:> Form.Label "Time Zone"]
+      [:select.custom-select
+       {:id "time_zone"
         :value (or (:time_zone @data*) "")
-        :onChange #(swap! data* assoc :time_zone (-> % .-target .-value))}]
+        :onChange #(swap! data* assoc :time_zone (-> % .-target .-value))}
+       (for [tz (time-zone-options (:time_zone @data*))]
+         [:option {:key tz :value tz} tz])]
       [:> Form.Text {:className "text-muted"}
-       "The corresponding time zone is determined using "
+       "IANA time zone name, e.g. Europe/Zurich, see "
        [:a {:href "https://en.wikipedia.org/wiki/Tz_database"} "tz database"]
-       ". It is used for the configuration of the legacy application."]]]
+       ". Used to determine the current date."]]]
 
     [:> Col
      [:> Form.Group {:id "local_currency_string"}

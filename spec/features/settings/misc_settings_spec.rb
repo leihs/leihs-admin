@@ -25,7 +25,7 @@ feature "Misc Settings" do
           fill_in "documentation_link", with: "https://my-server/leihs-docs"
           fill_in "contract_lending_party_string", with: "Me"
           fill_in "custom_head_tag", with: "My Header ???"
-          fill_in "time_zone", with: "Berlin"
+          select "Europe/Berlin", from: "time_zone"
           fill_in "local_currency_string", with: "CHF"
           fill_in "timeout_minutes", with: "21"
           check "include_customer_email_in_contracts"
@@ -46,7 +46,7 @@ feature "Misc Settings" do
           expect(page.text).to have_content "https://my-server/leihs-docs"
           expect(page.text).to have_content "Me"
           expect(page.text).to have_content "My Header ???"
-          expect(page.text).to have_content "Berlin"
+          expect(page.text).to have_content "Europe/Berlin"
           expect(page.text).to have_content "CHF"
           expect(page.text).to have_content "21"
           within "tr .include-customer-email-in-contracts" do
@@ -92,6 +92,16 @@ feature "Misc Settings" do
           get = @http_client.get "/admin/settings/misc/"
           expect(get).to be_success
           expect(get.body["show_contact_details_on_customer_order"]).to be true
+        end
+
+        scenario "time_zone must be an IANA name" do
+          patch = @http_client.patch "/admin/settings/misc/", {time_zone: "Bern"}.to_json
+          expect(patch.status).to eq 422
+          expect(database[:settings].first[:time_zone]).to eq "Europe/Zurich"
+
+          patch = @http_client.patch "/admin/settings/misc/", {time_zone: "Europe/Berlin"}.to_json
+          expect(patch).to be_success
+          expect(patch.body["time_zone"]).to eq "Europe/Berlin"
         end
       end
     end

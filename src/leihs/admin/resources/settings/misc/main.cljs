@@ -28,7 +28,7 @@
      [row "Documentation Link" :documentation_link @core/data*]
      [row "Contract Lending Party" :contract_lending_party_string @core/data*]
      [row "Custom Head Tag" :custom_head_tag @core/data*]
-     [row "Location" :time_zone @core/data*]
+     [row "Time Zone" :time_zone @core/data*]
      [row "Currency" :local_currency_string @core/data*]
      [row "Borrow: Cart Timeout" :timeout_minutes @core/data*]
      [row "Email Signature" :email_signature @core/data*]
