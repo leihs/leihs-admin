@@ -683,6 +683,21 @@
   environment_variables:
     FEATURE_NAME: "Manage pickup locations an admin via the UI 01"
     FEATURE: './spec/features/inventory-pools/pickup_locations/deactivation_spec.rb[1:1:1]'
+'./spec/features/inventory-pools/pickup_locations/deactivation_spec.rb[1:1:2:1]':
+  name: "Manage pickup locations an admin via the UI alternative pickup locations enabled and only one active location 01"
+  environment_variables:
+    FEATURE_NAME: "Manage pickup locations an admin via the UI alternative pickup locations enabled and only one active location 01"
+    FEATURE: './spec/features/inventory-pools/pickup_locations/deactivation_spec.rb[1:1:2:1]'
+'./spec/features/inventory-pools/pickup_locations/deactivation_spec.rb[1:1:2:2]':
+  name: "Manage pickup locations an admin via the UI alternative pickup locations enabled and only one active location 02"
+  environment_variables:
+    FEATURE_NAME: "Manage pickup locations an admin via the UI alternative pickup locations enabled and only one active location 02"
+    FEATURE: './spec/features/inventory-pools/pickup_locations/deactivation_spec.rb[1:1:2:2]'
+'./spec/features/inventory-pools/pickup_locations/deactivation_spec.rb[1:1:2:3]':
+  name: "Manage pickup locations an admin via the UI alternative pickup locations enabled and only one active location 03"
+  environment_variables:
+    FEATURE_NAME: "Manage pickup locations an admin via the UI alternative pickup locations enabled and only one active location 03"
+    FEATURE: './spec/features/inventory-pools/pickup_locations/deactivation_spec.rb[1:1:2:3]'
 './spec/features/inventory-pools/users/admin_manages_roles_spec.rb[1:1:1]':
   name: "Manage inventory-pool users   an admin, a pool, and  several users 01"
   environment_variables:

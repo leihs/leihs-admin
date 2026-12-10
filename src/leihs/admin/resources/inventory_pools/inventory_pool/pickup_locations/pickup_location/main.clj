@@ -32,6 +32,34 @@
                          " referenced by active reservations.")
                     {:status 422}))))
 
+(defn last-active-while-enabled? [tx inventory-pool-id pickup-location-id]
+  (-> (sql/select
+       [[:exists
+         (-> (sql/select 1)
+             (sql/from [:pickup_locations :pl])
+             (sql/join [:inventory_pools :ip]
+                       [:= :ip.id :pl.inventory_pool_id])
+             (sql/where [:= :pl.id pickup-location-id]
+                        [:= :pl.inventory_pool_id inventory-pool-id]
+                        [:= :pl.active true]
+                        [:= :ip.enable_alternative_pickup_locations true]
+                        [:not [:exists
+                               (-> (sql/select 1)
+                                   (sql/from [:pickup_locations :other])
+                                   (sql/where [:= :other.inventory_pool_id inventory-pool-id]
+                                              [:<> :other.id pickup-location-id]
+                                              [:= :other.active true]))]]))]])
+      sql-format
+      (->> (jdbc-query tx))
+      first :exists))
+
+(defn validate-not-last-active [tx inventory-pool-id pickup-location-id action]
+  (when (last-active-while-enabled? tx inventory-pool-id pickup-location-id)
+    (throw (ex-info (str "Pickup location cannot be " action " because it is"
+                         " the last active one and alternative pickup"
+                         " locations are enabled. Disable them first.")
+                    {:status 422}))))
+
 (defn patch-pickup-location
   [{tx :tx
     {:keys [inventory-pool-id pickup-location-id]} :route-params
@@ -39,7 +67,9 @@
   (let [patch-data (merge {:name (:name body) :description (:description body)}
                           (select-keys body [:active]))]
     (when (false? (:active patch-data))
-      (validate-deactivation tx pickup-location-id))
+      (validate-deactivation tx pickup-location-id)
+      (validate-not-last-active tx inventory-pool-id pickup-location-id
+                                "deactivated"))
     (if (= 1 (::jdbc/update-count
               (jdbc-update! tx :pickup_locations patch-data
                             ["id = ? AND inventory_pool_id = ?" pickup-location-id inventory-pool-id])))
@@ -61,11 +91,15 @@
     {:status 422
      :body (str "This pickup location cannot be deleted because it is"
                 " referenced by reservations. Deactivate it instead.")}
-    (if (= 1 (::jdbc/update-count
-              (jdbc-delete! tx :pickup_locations
-                            ["id = ? AND inventory_pool_id = ?" pickup-location-id inventory-pool-id])))
-      {:status 204}
-      {:status 404})))
+    (do
+      (validate-not-last-active tx inventory-pool-id pickup-location-id
+                                "deleted")
+      (if (= 1 (::jdbc/update-count
+                (jdbc-delete! tx :pickup_locations
+                              ["id = ? AND inventory_pool_id = ?"
+                               pickup-location-id inventory-pool-id])))
+        {:status 204}
+        {:status 404}))))
 
 (defn routes [request]
   (case (:request-method request)
