@@ -10,6 +10,7 @@
    [leihs.admin.paths :refer [paths]]
    [leihs.admin.resources.users.choose-core :as choose-core]
    [leihs.admin.resources.users.user.core :refer [sql-merge-unique-user]]
+   [leihs.admin.resources.users.user.totp :as totp]
    [leihs.core.auth.core :as auth]
    [leihs.core.core :refer [str]]
    [next.jdbc :as jdbc]
@@ -110,7 +111,7 @@
 ;;; user ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defn user-query [uid]
-  (-> (apply sql/select user-selects)
+  (-> (apply sql/select (concat user-selects totp/user-selects))
       (sql/from :users)
       (sql-merge-unique-user uid)
       (sql/where [:= :delegator_user_id nil])))

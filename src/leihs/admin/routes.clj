@@ -77,6 +77,7 @@
    [leihs.admin.resources.users.user.inventory-pools :as user-inventory-pools]
    [leihs.admin.resources.users.user.main :as user]
    [leihs.admin.resources.users.user.password-reset.main :as user-password-reset]
+   [leihs.admin.resources.users.user.totp :as user-totp]
    [leihs.admin.utils.params :as params]
    [leihs.core.anti-csrf.back :as anti-csrf]
    [leihs.core.auth.core :as auth]
@@ -277,6 +278,8 @@
           :user-api-tokens {:handler user-api-tokens/routes :authorizers [auth/system-admin-scopes? own-user-admin-scopes?]}
           :user-password-reset {:handler user-password-reset/routes
                                 :authorizers [auth/admin-hierarchy?]}
+          :user-totp {:handler user-totp/routes
+                      :authorizers [auth/admin-hierarchy?]}
           :user-inventory-pools {:handler user-inventory-pools/routes :authorizers [auth/admin-scopes? pool-auth/some-lending-manager?]}
           :user-responsible-delegations {:handler user-delegations/routes :authorizers [auth/admin-scopes? pool-auth/some-lending-manager?]}
           :user-transfer-data {:handler user/routes :authorizers [auth/admin-scopes? pool-auth/some-lending-manager?]}

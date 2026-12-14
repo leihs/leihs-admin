@@ -110,6 +110,14 @@
     (if (:password_sign_in_enabled user)
       [:span "yes"]
       [:span "no"])]
+   [user-data-li-dl-component "Second factor (TOTP)"
+    [:span.totp-status
+     (cond
+       (not (:totp_exists user)) "not set up"
+       (:totp_confirmed_at user) "set up"
+       :else "setup started, not confirmed yet")
+     (when (:totp_locked_until user)
+       [:span.text-danger " (locked, too many wrong codes)"])]]
    [user-data-li-dl-component "Admin protected"
     (if (:admin_protected user)
       [:span "yes"]

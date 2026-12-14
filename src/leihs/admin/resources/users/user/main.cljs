@@ -11,6 +11,7 @@
    [leihs.admin.resources.users.user.groups :as groups]
    [leihs.admin.resources.users.user.inventory-pools :as inventory-pools]
    [leihs.admin.resources.users.user.password-reset.main :as password-reset]
+   [leihs.admin.resources.users.user.totp :as totp]
    [leihs.admin.utils.misc :refer [wait-component]]
    [leihs.admin.utils.search-params :as search-params]
    [leihs.core.auth.core :as auth]
@@ -92,7 +93,8 @@
    [:div.mt-3
     [:> ButtonGroup {:className "mr-3"}
      [edit/button]
-     [reset-password-button]]
+     [reset-password-button]
+     [totp/reset-button]]
     [:> ButtonGroup {:className "mr-3"}
      [:a {:class "btn btn-secondary"
           :href (path :audited-requests nil {:user-uid (:id @user-data*)})}

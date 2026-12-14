@@ -37,6 +37,7 @@
                   (param [#"[^/]+" :user-id])
                   (leaf "" :user)
                   (leaf "/password-reset" :user-password-reset)
+                  (leaf "/totp" :user-totp)
                   (leaf "/delete" :user-delete)
                   (leaf "/edit" :user-edit)
                   (leaf "/inventory-pools/" :user-inventory-pools)
