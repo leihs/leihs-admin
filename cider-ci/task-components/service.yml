@@ -1,12 +1,12 @@
 include:
-  - cider-ci/task-components/asdf-nodejs.yml
+  - cider-ci/task-components/nodejs-setup.yml
 
 scripts:
 
   admin-service-run:
     start_when:
       nodejs is installed:
-        script_key: admin-nodejs-asdf-install
+        script_key: admin-nodejs-setup
       uberjar has been built:
         script_key: admin-build-uberjar
       database has been created:
