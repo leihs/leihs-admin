@@ -6,6 +6,7 @@
    [honey.sql :refer [format] :rename {format sql-format}]
    [honey.sql.helpers :as sql]
    [leihs.core.core :refer [str]]
+   [leihs.core.time-zone :as tz]
    [next.jdbc.sql :refer [insert! query update! delete!] :rename {query jdbc-query,
                                                                   insert! jdbc-insert!,
                                                                   update! jdbc-update!,
@@ -21,7 +22,7 @@
 
 (defn suspension [tx inventory-pool-id user-id]
   (some-> (->> (-> (suspension-query inventory-pool-id user-id)
-                   (sql/where [:raw  "CURRENT_DATE <= suspended_until"])
+                   (sql/where [:<= (tz/today tx) :suspended_until])
                    sql-format)
                (jdbc-query tx)
                first)

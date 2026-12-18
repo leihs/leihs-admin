@@ -3,6 +3,7 @@
    [honey.sql :refer [format] :rename {format sql-format}]
    [honey.sql.helpers :as sql]
    [leihs.core.db :as db]
+   [leihs.core.time-zone :as tz]
    [leihs.core.uuid :refer [uuid]]
    [next.jdbc.sql :refer [delete! insert! query update!]
     :rename {delete! jdbc-delete! insert! jdbc-insert!
@@ -22,7 +23,7 @@
   {:body (-> (apply sql/select fields)
              (sql/from :holidays)
              (sql/where [:= :inventory_pool_id inventory-pool-id])
-             (sql/where [:>= :end_date :current_date])
+             (sql/where [:>= :end_date (tz/today tx)])
              (sql/order-by :start_date :end_date)
              sql-format
              (->> (jdbc-query tx)

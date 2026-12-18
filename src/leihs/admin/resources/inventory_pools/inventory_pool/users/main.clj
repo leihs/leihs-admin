@@ -9,6 +9,7 @@
    [leihs.admin.resources.inventory-pools.inventory-pool.users.shared :refer [default-query-params]]
    [leihs.admin.resources.users.main :as users]
    [leihs.admin.utils.seq :as seq]
+   [leihs.core.time-zone :as tz]
    [next.jdbc.sql :refer [query] :rename {query jdbc-query, delete! jdbc-delete!}]))
 
 ;;; users ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -95,26 +96,26 @@
 ;;; suspension filter ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defn suspension-subquery
-  ([inventory-pool-id] (suspension-subquery inventory-pool-id :users))
-  ([inventory-pool-id table]
+  ([inventory-pool-id today]
+   (suspension-subquery inventory-pool-id :users today))
+  ([inventory-pool-id table today]
    (-> (sql/select :true)
        (sql/from :suspensions)
        (sql/where [:= :suspensions.user_id [:. table :id]])
        (sql/where [:= :suspensions.inventory_pool_id inventory-pool-id])
-       (sql/where [:raw "CURRENT_DATE <= suspensions.suspended_until"]))))
+       (sql/where [:<= today :suspensions.suspended_until]))))
 
 (defn filter-suspended
   ([query inventory-pool-id request]
    (filter-suspended query inventory-pool-id request :users))
   ([query inventory-pool-id request table]
-   (case (-> request :query-params :suspension)
-     "suspended" (sql/where
-                  query
-                  [:exists (suspension-subquery inventory-pool-id table)])
-     "unsuspended" (sql/where
-                    query
-                    [:not [:exists (suspension-subquery inventory-pool-id table)]])
-     query)))
+   (let [subquery #(suspension-subquery inventory-pool-id
+                                        table
+                                        (tz/today (:tx request)))]
+     (case (-> request :query-params :suspension)
+       "suspended" (sql/where query [:exists (subquery)])
+       "unsuspended" (sql/where query [:not [:exists (subquery)]])
+       query))))
 
 ;;; users query ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -135,15 +136,15 @@
 
 ;;; suspsensions ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-(defn suspension-query [inventory-pool-id user-id]
+(defn suspension-query [inventory-pool-id user-id today]
   (-> (sql/select :*)
       (sql/from :suspensions)
       (sql/where [:= :user_id user-id])
       (sql/where [:= :inventory_pool_id inventory-pool-id])
-      (sql/where [:raw "CURRENT_DATE <= suspended_until"])))
+      (sql/where [:<= today :suspended_until])))
 
 (defn user-suspension [tx inventory-pool-id user-id]
-  (->> (suspension-query inventory-pool-id user-id)
+  (->> (suspension-query inventory-pool-id user-id (tz/today tx))
        sql-format
        (jdbc-query tx)
        first))
