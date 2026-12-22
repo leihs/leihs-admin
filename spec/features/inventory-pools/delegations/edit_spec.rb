@@ -12,24 +12,29 @@ shared_examples :edit do
     within("section.info") {
       click_on "Edit"
     }
+    expect(page).to have_field :name, with: @delegation.firstname
     fill_in :name, with: "New-Name"
     uncheck :pool_protected
+    # the link's return-to carries the form data; wait for it to re-render
+    expect(page).to have_link "Choose responsible user", href: /New-Name/
     click_on "Choose responsible user"
     fill_in "Search", with: resp_user.email
     expect(page).to have_css("table tbody tr", count: 1)
     within("tr", text: resp_user.email) do
       click_on "Choose user"
     end
+    expect(page).to have_field :name, with: "New-Name"
     click_on "Save"
     expect(page).to have_content "New-Name"
     expect(page).to have_content resp_user.email
-    expect(find("tr", text: "Protected").text).to have_content "no"
+    expect(page).to have_css "tr", text: /Protected\s*no/
     within("section.info") {
       click_on "Edit"
     }
+    expect(page).to have_field :name, with: "New-Name"
     check :pool_protected
     click_on "Save"
-    expect(find("tr", text: "Protected").text).to have_content "yes"
+    expect(page).to have_css "tr", text: /Protected\s*yes/
   end
 end
 
