@@ -44,7 +44,6 @@ feature "System and Security-Settings" do
             expect(page.text).to have_content "false"
           end
           expect(find("#leihs-instance-banner")).to have_content "STAGING"
-          expect(page).to have_title "[STAGING] Leihs Admin"
         end
       end
 

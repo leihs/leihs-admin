@@ -19,8 +19,6 @@
      [:meta {:name "viewport"
              :content "width=device-width, initial-scale=1, shrink-to-fit=no"}]
      (instance-banner/head settings)
-     (when (instance-banner/text settings)
-       [:title (instance-banner/title settings "Leihs Admin")])
      [:style "ol.breadcrumb.leihs-nav-right:empty {display: none}"]
      (include-site-css)]))
 
