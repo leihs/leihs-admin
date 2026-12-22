@@ -84,6 +84,7 @@
    [leihs.core.core :refer [keyword presence]]
    [leihs.core.db :as db]
    [leihs.core.http-cache-buster2 :as cache-buster :refer [wrap-resource]]
+   [leihs.core.instance-banner :as instance-banner]
    [leihs.core.json :as json]
    [leihs.core.json-protocol]
    [leihs.core.ring-audits :as ring-audits]
@@ -356,6 +357,7 @@
    (auth/wrap-authenticate options)
    ring.middleware.cookies/wrap-cookies
    wrap-empty
+   instance-banner/wrap-robots-header
    settings/wrap
    db/wrap-tx
    (status/wrap (path :status))

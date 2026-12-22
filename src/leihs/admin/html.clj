@@ -3,6 +3,7 @@
    [hiccup.page :refer [html5 include-js]]
    [leihs.admin.state :refer [state*]]
    [leihs.core.http-cache-buster2 :as cache-buster]
+   [leihs.core.instance-banner :as instance-banner]
    [leihs.core.json :refer [to-json]]
    [leihs.core.remote-navbar.shared :refer [navbar-props]]
    [leihs.core.url.core :as url]))
@@ -11,13 +12,17 @@
   (hiccup.page/include-css
    (cache-buster/cache-busted-path "/admin/ui/admin-ui.css")))
 
-(defn head []
-  [:head
-   [:meta {:charset "utf-8"}]
-   [:meta {:name "viewport"
-           :content "width=device-width, initial-scale=1, shrink-to-fit=no"}]
-   [:style "ol.breadcrumb.leihs-nav-right:empty {display: none}"]
-   (include-site-css)])
+(defn head [request]
+  (let [settings (:settings request)]
+    [:head
+     [:meta {:charset "utf-8"}]
+     [:meta {:name "viewport"
+             :content "width=device-width, initial-scale=1, shrink-to-fit=no"}]
+     (instance-banner/head settings)
+     (when (instance-banner/text settings)
+       [:title (instance-banner/title settings "Leihs Admin")])
+     [:style "ol.breadcrumb.leihs-nav-right:empty {display: none}"]
+     (include-site-css)]))
 
 (defn navbar-attribute [request]
   (let [navbar (navbar-props request {:admin false})]
@@ -36,17 +41,19 @@
   {:status 404
    :headers {"Content-Type" "text/html"}
    :body (html5
-          (head)
+          (head request)
           [:body
            (body-attributes request)
+           (instance-banner/banner (:settings request))
            [:div.container-fluid
             [:h1.text-danger "Error 404 - Not Found"]]])})
 
 (defn html-handler [request]
   {:headers {"Content-Type" "text/html"}
    :body (html5
-          (head)
+          (head request)
           [:body (body-attributes request)
+           (instance-banner/banner (:settings request))
            [:div
             [:div#app
              [:div.container-fluid.alert.alert-warning

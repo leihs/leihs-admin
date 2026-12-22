@@ -26,6 +26,8 @@ feature "System and Security-Settings" do
           check "sessions_force_secure"
           check "sessions_force_uniquenes"
           uncheck "public_image_caching_enabled"
+          fill_in "instance_banner_text", with: "STAGING"
+          select "orange", from: "instance_banner_color"
           click_on "Save"
           sleep 0.5
           wait_until { all(".modal").empty? }
@@ -41,6 +43,8 @@ feature "System and Security-Settings" do
           within find("tr", text: "Public Image Caching Enabled ") do
             expect(page.text).to have_content "false"
           end
+          expect(find("#leihs-instance-banner")).to have_content "STAGING"
+          expect(page).to have_title "[STAGING] Leihs Admin"
         end
       end
 
@@ -71,6 +75,29 @@ feature "System and Security-Settings" do
           expect(get).to be_success
           expect(get.body["sessions_force_uniqueness"]).to be true
           expect(patch.body["public_image_caching_enabled"]).to be false
+        end
+
+        scenario "setting the instance banner adds a noindex header" do
+          expect(@http_client.get("/admin/").headers["x-robots-tag"]).to be_nil
+          patch = @http_client.patch "/admin/settings/syssec/",
+            {instance_banner_text: "STAGING"}.to_json
+          expect(patch).to be_success
+          expect(@http_client.get("/admin/").headers["x-robots-tag"])
+            .to eq "noindex, nofollow"
+        end
+
+        scenario "instance banner color accepts names and hex, rejects others" do
+          ["blue", "#ffd700"].each do |color|
+            patch = @http_client.patch "/admin/settings/syssec/",
+              {instance_banner_color: color}.to_json
+            expect(patch).to be_success
+            expect(patch.body["instance_banner_color"]).to eq color
+          end
+          ["pink", "#fff", "red;position:fixed"].each do |color|
+            patch = @http_client.patch "/admin/settings/syssec/",
+              {instance_banner_color: color}.to_json
+            expect(patch).not_to be_success
+          end
         end
       end
     end
