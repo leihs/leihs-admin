@@ -357,7 +357,7 @@
    (auth/wrap-authenticate options)
    ring.middleware.cookies/wrap-cookies
    wrap-empty
-   instance-banner/wrap-robots-header
+   instance-banner/wrap
    settings/wrap
    db/wrap-tx
    (status/wrap (path :status))
