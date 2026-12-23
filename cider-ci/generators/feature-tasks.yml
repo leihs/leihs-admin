@@ -948,6 +948,16 @@
   environment_variables:
     FEATURE_NAME: "System and Security-Settings a system_admin and a plain admin exist a system_admin via the API 01"
     FEATURE: './spec/features/settings/syssec_settings_spec.rb[1:1:1:2:1]'
+'./spec/features/settings/syssec_settings_spec.rb[1:1:1:2:2]':
+  name: "System and Security-Settings a system_admin and a plain admin exist a system_admin via the API 02"
+  environment_variables:
+    FEATURE_NAME: "System and Security-Settings a system_admin and a plain admin exist a system_admin via the API 02"
+    FEATURE: './spec/features/settings/syssec_settings_spec.rb[1:1:1:2:2]'
+'./spec/features/settings/syssec_settings_spec.rb[1:1:1:2:3]':
+  name: "System and Security-Settings a system_admin and a plain admin exist a system_admin via the API 03"
+  environment_variables:
+    FEATURE_NAME: "System and Security-Settings a system_admin and a plain admin exist a system_admin via the API 03"
+    FEATURE: './spec/features/settings/syssec_settings_spec.rb[1:1:1:2:3]'
 './spec/features/settings/syssec_settings_spec.rb[1:1:2:1:1]':
   name: "System and Security-Settings a system_admin and a plain admin exist a plain leihs_admin (not system_admin) via the UI 01"
   environment_variables:
