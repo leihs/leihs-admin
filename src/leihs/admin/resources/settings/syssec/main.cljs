@@ -23,7 +23,8 @@
     :body
     [:<>
      [row "External Base URL" :external_base_url @core/data*]
-     [row "Instance Element" :instance_element @core/data*]
+     [row "Instance Banner Text" :instance_banner_text @core/data*]
+     [row "Instance Banner Color" :instance_banner_color @core/data*]
      [row "Sessions Max Lifetime Secs" :sessions_max_lifetime_secs @core/data*]
      [row "Sessions Force Secure" :sessions_force_secure @core/data*]
      [row "Sessions Force Uniqueness" :sessions_force_uniqueness @core/data*]
