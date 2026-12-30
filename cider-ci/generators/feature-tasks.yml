@@ -1068,6 +1068,21 @@
   environment_variables:
     FEATURE_NAME: "Authentication-Systems an admin, a system_admin, some groups, a bunch of users (each at least in one group), and one authentication-system exist as a system_admin via the UI 03"
     FEATURE: './spec/features/system/authentication_systems/crud_and_auth_spec.rb[1:1:1:1:3]'
+'./spec/features/system/authentication_systems/crud_and_auth_spec.rb[1:1:2:1]':
+  name: "Authentication-Systems an admin, a system_admin, some groups, a bunch of users (each at least in one group), and one authentication-system exist as an admin who is not a system admin, via the API 01"
+  environment_variables:
+    FEATURE_NAME: "Authentication-Systems an admin, a system_admin, some groups, a bunch of users (each at least in one group), and one authentication-system exist as an admin who is not a system admin, via the API 01"
+    FEATURE: './spec/features/system/authentication_systems/crud_and_auth_spec.rb[1:1:2:1]'
+'./spec/features/system/authentication_systems/crud_and_auth_spec.rb[1:1:2:2]':
+  name: "Authentication-Systems an admin, a system_admin, some groups, a bunch of users (each at least in one group), and one authentication-system exist as an admin who is not a system admin, via the API 02"
+  environment_variables:
+    FEATURE_NAME: "Authentication-Systems an admin, a system_admin, some groups, a bunch of users (each at least in one group), and one authentication-system exist as an admin who is not a system admin, via the API 02"
+    FEATURE: './spec/features/system/authentication_systems/crud_and_auth_spec.rb[1:1:2:2]'
+'./spec/features/system/authentication_systems/crud_and_auth_spec.rb[1:1:3:1]':
+  name: "Authentication-Systems an admin, a system_admin, some groups, a bunch of users (each at least in one group), and one authentication-system exist as a system admin, via the API 01"
+  environment_variables:
+    FEATURE_NAME: "Authentication-Systems an admin, a system_admin, some groups, a bunch of users (each at least in one group), and one authentication-system exist as a system admin, via the API 01"
+    FEATURE: './spec/features/system/authentication_systems/crud_and_auth_spec.rb[1:1:3:1]'
 './spec/features/users/admin_spec.rb[1:1:1:1:1]':
   name: "Managing admin users: all types of useres exist, as an pool manager via the UI 01"
   environment_variables:

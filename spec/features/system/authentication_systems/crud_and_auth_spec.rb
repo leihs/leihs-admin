@@ -157,5 +157,57 @@ feature "Authentication-Systems", type: :feature do
         end
       end
     end
+
+    # The users and groups of an authentication system decide who signs in
+    # how, and for the password system the data of a user is the password
+    # hash. Like the authentication systems they are for system admins.
+    context "as an admin who is not a system admin, via the API" do
+      before :each do
+        token = FactoryBot.create :admin_api_token, user_id: @admin.id
+        @http_client = plain_faraday_client
+        @http_client.headers["Authorization"] = "Token #{token.token_secret}"
+        @http_client.headers["Content-Type"] = "application/json"
+        @base = "/admin/system/authentication-systems/#{@auth_system.id}"
+      end
+
+      scenario "the users and groups of an authentication system are not accessible" do
+        user = @users.first
+        group = @groups.first
+        expect(@http_client.get("#{@base}/users/").status).to be == 403
+        expect(@http_client.put("#{@base}/users/", {ids: [user[:id]]}.to_json).status).to be == 403
+        expect(@http_client.put("#{@base}/users/#{user[:id]}", {}.to_json).status).to be == 403
+        expect(@http_client.delete("#{@base}/users/#{user[:id]}").status).to be == 403
+        expect(@http_client.get("#{@base}/groups/").status).to be == 403
+        expect(@http_client.put("#{@base}/groups/#{group[:id]}", {}.to_json).status).to be == 403
+        expect(database[:authentication_systems_users]
+          .where(authentication_system_id: @auth_system.id).count).to be == 0
+        expect(database[:authentication_systems_groups]
+          .where(authentication_system_id: @auth_system.id).count).to be == 0
+      end
+
+      scenario "the password data of a system admin can not be set" do
+        before = database[:authentication_systems_users]
+          .where(user_id: @system_admin.id, authentication_system_id: "password").first
+        resp = @http_client.put(
+          "/admin/system/authentication-systems/password/users/#{@system_admin.id}",
+          {data: "something else"}.to_json
+        )
+        expect(resp.status).to be == 403
+        expect(database[:authentication_systems_users]
+          .where(user_id: @system_admin.id, authentication_system_id: "password").first)
+          .to be == before
+      end
+    end
+
+    context "as a system admin, via the API" do
+      scenario "the users of an authentication system are accessible" do
+        token = FactoryBot.create :system_admin_api_token, user_id: @system_admin.id
+        http_client = plain_faraday_client
+        http_client.headers["Authorization"] = "Token #{token.token_secret}"
+        http_client.headers["Content-Type"] = "application/json"
+        resp = http_client.get "/admin/system/authentication-systems/#{@auth_system.id}/users/"
+        expect(resp.status).to be == 200
+      end
+    end
   end
 end

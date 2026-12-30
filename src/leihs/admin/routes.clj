@@ -136,13 +136,13 @@
           :authentication-system {:handler authentication-system/routes
                                   :authorizers [auth/system-admin-scopes?]}
           :authentication-system-group {:handler authentication-system-groups/routes
-                                        :authorizers [auth/admin-scopes?]}
+                                        :authorizers [auth/system-admin-scopes?]}
           :authentication-system-groups {:handler authentication-system-groups/routes
-                                         :authorizers [auth/admin-scopes?]}
+                                         :authorizers [auth/system-admin-scopes?]}
           :authentication-system-user {:handler authentication-system-users/routes
-                                       :authorizers [auth/admin-scopes?]}
+                                       :authorizers [auth/system-admin-scopes?]}
           :authentication-system-users {:handler authentication-system-users/routes
-                                        :authorizers [auth/admin-scopes?]}
+                                        :authorizers [auth/system-admin-scopes?]}
           :authentication-systems {:handler authentication-systems/routes
                                    :authorizers [auth/system-admin-scopes?]}
           :building {:handler building/routes :authorizers [auth/admin-scopes?]}
