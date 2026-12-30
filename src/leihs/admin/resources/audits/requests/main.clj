@@ -47,9 +47,12 @@
 
 (defn filter-by-txid [query {{txid :txid} :query-params}]
   (if-let [txid (presence txid)]
-    (sql/where query [:or
-                      [:= :audited_requests.txid txid]
-                      [:= :audited_requests.tx2id txid]])
+    (if-let [txid (try (if (uuid? txid) txid (java.util.UUID/fromString (str txid)))
+                       (catch IllegalArgumentException _ nil))]
+      (sql/where query [:or
+                        [:= :audited_requests.txid txid]
+                        [:= :audited_requests.tx2id txid]])
+      (sql/where query [:= true false]))
     query))
 
 (defn filter-by-method [query {{method :method} :query-params}]

@@ -65,7 +65,7 @@
 (defn users-ids-from-emails-query [emails]
   (-> (sql/select :id)
       (sql/from :users)
-      (sql/where [:in :email emails])
+      (sql/where [:in :email (map str emails)])
       (sql-format)))
 
 (defn- users-ids-from-emails [tx emails]
@@ -122,10 +122,10 @@
                (sql-format))
            (jdbc/execute! tx)))
     (when-not (empty? to-be-added-ids)
-      (jdbc-insert-multi! tx :authentication-systems_users
+      (jdbc-insert-multi! tx :authentication_systems_users
                           (->> to-be-added-ids
-                               (map (fn [id] {:authentication-system_id authentication-system-id
-                                              :user_id id})))))
+                               (map (fn [id] {:authentication_system_id authentication-system-id
+                                              :user_id (java.util.UUID/fromString (str id))})))))
     {:status 200
      :body {:removed-user-ids to-be-removed-ids
             :added-user-ids to-be-added-ids}}))

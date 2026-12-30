@@ -67,6 +67,19 @@
         sql-timestamp (java.sql.Timestamp. millis)]
     sql-timestamp))
 
+(defn validate-params!
+  "The description is text, the time of expiration a timestamp as text,
+  and every scope true or false."
+  [params]
+  (doseq [[k v] params]
+    (when-not (case k
+                :description (or (nil? v) (string? v))
+                :expires_at (string? v)
+                (boolean? v))
+      (throw (ex-info (str "The value of " (name k) " is not valid.")
+                      {:status 422}))))
+  params)
+
 (defn normalize-create-or-update-params [params]
   (->> params
        (map (fn [[k v]]
@@ -87,6 +100,7 @@
          token-hash (token-hash token-secret tx)
          params (-> body
                     (select-keys allowed-insert-and-patch-keys)
+                    validate-params!
                     (assoc :token_hash token-hash
                            :token_part (subs token-secret 0 5)
                            :user_id user-id)
@@ -110,8 +124,9 @@
                sql-format
                (->> (jdbc/execute-one! tx)))
        (let [revised-data (-> data
-                              (normalize-create-or-update-params)
-                              (dissoc :id :created_at))]
+                              (select-keys allowed-insert-and-patch-keys)
+                              validate-params!
+                              (normalize-create-or-update-params))]
          (-> (sql/update :api_tokens)
              (sql/set revised-data)
              (sql/where user-token-condition)

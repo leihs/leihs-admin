@@ -99,7 +99,7 @@
     query
     (-> query
         (sql/where
-         [:= :audited_changes.table_name table-name]))))
+         [:= :audited_changes.table_name (str table-name)]))))
 
 (defn filter-by-txid [query {{txid :txid} :query-params}]
   (if-let [txid (presence txid)]
@@ -122,7 +122,7 @@
 
 (defn filter-by-tg-op [query {{tg-op :tg-op} :query-params}]
   (if-let [tg-op (presence tg-op)]
-    (sql/where query [:= :audited_changes.tg_op tg-op])
+    (sql/where query [:= :audited_changes.tg_op (str tg-op)])
     query))
 
 (defn audited-changes [{tx :tx :as request}]

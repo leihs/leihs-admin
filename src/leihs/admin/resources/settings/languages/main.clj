@@ -19,6 +19,11 @@
        (or (throw (ex-info "no languages found" {:status 404}))))})
 
 (defn put [{tx :tx data :body :as request}]
+  (doseq [[_ lang] data
+          v (vals (select-keys lang [:default :active]))]
+    (when-not (boolean? v)
+      (throw (ex-info "The values of default and active must be true or false."
+                      {:status 422}))))
   (doseq [[locale lang] data]
     (-> (sql/update :languages)
         (sql/set (->> (select-keys lang [:default :active])

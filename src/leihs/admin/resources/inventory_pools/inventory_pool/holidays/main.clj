@@ -31,6 +31,10 @@
                             (update :start_date str)
                             (update :end_date str)))))})
 
+(def holiday-insert-keys
+  "The attributes of a new holiday, they are columns of the table."
+  [:inventory_pool_id :name :start_date :end_date :orders_processing])
+
 (defn filter-holidays
   [inventory-pool-id data]
   (filter #(and (= (:inventory_pool_id %) inventory-pool-id)
@@ -56,6 +60,7 @@
       (if (:delete holiday)
         (jdbc-delete! tx :holidays {:id (uuid (:id holiday))})
         (jdbc-insert! tx :holidays (-> holiday
+                                       (select-keys holiday-insert-keys)
                                        (update :start_date as-date)
                                        (update :end_date as-date))))))
   {:status 204})

@@ -57,12 +57,15 @@
       (sql/where [:= :users.id :delegations.delegator_user_id])))
 
 (defn find-responsible-user [unique-id]
+  (when-not (or (string? unique-id) (uuid? unique-id))
+    (throw (ex-info "The responsible user must be given by an e-mail address or an id."
+                    {:status 422})))
   (-> (sql/select :*)
       (sql/from :users)
       (sql/where [:= nil :delegator_user_id])
       (sql/where
        [:or
-        (when (clojure.string/includes? unique-id "@")
+        (when (and (string? unique-id) (clojure.string/includes? unique-id "@"))
           [:= [:lower :users.email] [:lower unique-id]])
         (when (instance? java.util.UUID unique-id)
           [:= :users.id unique-id])])))

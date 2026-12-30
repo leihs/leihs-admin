@@ -36,7 +36,7 @@
 (defn template-filter [query template]
   (cond
     (= template "none") (sql/where query [:= :template nil])
-    (presence template) (sql/where query [:= :template template])
+    (presence template) (sql/where query [:= :template (str template)])
     :else query))
 
 (defn state-filter [query state]
