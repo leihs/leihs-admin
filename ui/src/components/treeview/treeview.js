@@ -127,7 +127,7 @@ function TreeElement({ element, searchTerm, getNodeProps, handleSelect, level, i
           </button>
         ) : (
           <span className={cx('ml-auto mr-4', metadata.models_count === 0 && 'text-danger')}>
-            {metadata.models_count} Modelle
+            {metadata.models_count} {metadata.models_count === 1 ? 'model' : 'models'}
           </span>
         )}
       </div>
